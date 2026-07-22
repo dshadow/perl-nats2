@@ -1,6 +1,6 @@
 package Net::NATS2::Client;
 
-our $VERSION = '0.3.1';
+our $VERSION = '0.3.2';
 
 use IO::Select;
 use Time::HiRes qw(time sleep);

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.2 - 2026-07-21
+
+### Fixes
+
+- Skip tests if NATS server is unavailable.
+
 ## 0.3.1 - 2026-07-21
 
 Added JetStream protocol support. Added auto-reconnect feature.

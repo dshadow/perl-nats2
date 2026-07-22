@@ -7,7 +7,6 @@ use Net::NATS2::Client;
 use Net::NATS2::ServerInfo;
 
 {
-
     package Local::Connection;
 
     sub new { bless {}, shift }
@@ -21,7 +20,6 @@ use Net::NATS2::ServerInfo;
 }
 
 {
-
     package Local::Client;
 
     our @ISA = ('Net::NATS2::Client');
@@ -30,7 +28,6 @@ use Net::NATS2::ServerInfo;
 }
 
 {
-
     package Local::Subscription;
 
     sub callback               { $_[0]->{callback} }

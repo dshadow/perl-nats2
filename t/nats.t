@@ -4,14 +4,14 @@ use warnings;
 use Test::More;
 use Net::NATS2::Client;
 
-my $client = Net::NATS2::Client->new(uri => 'nats://nats:4222');
-
-for (1 .. 10) {
+my $client = Net::NATS2::Client->new(uri => 'nats://nats:4222', socket_args => {Timeout=>1});
+for (1..2) {
     last if $client->connect;
     sleep 1;
 }
 
-ok($client->connection, 'connects to NATS') or BAIL_OUT('NATS is unavailable');
+plan skip_all => 'NATS is unavailable' unless $client->connection;
+ok($client->connection, 'connects to NATS');
 ok($client->ping(1),    'receives PONG from NATS');
 
 my $message;
