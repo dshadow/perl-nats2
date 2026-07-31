@@ -1,6 +1,6 @@
 package Net::NATS2::Client;
 
-our $VERSION = '0.3.2';
+our $VERSION = '0.3.3';
 
 use IO::Select;
 use Time::HiRes qw(time sleep);
@@ -484,6 +484,10 @@ Net::NATS2::Client - A Perl client for the NATS messaging system. Based on Net::
   # A timeout of 0 is polling.
   $client->wait_for_op(3.14);
 
+  # Check that the connection is still live. This waits up to one second
+  # for the server's PONG response.
+  die 'ERROR: Connection lost!' unless $client->ping(1);
+
   # Unsubscribe
   $subscription->unsubscribe();
 
@@ -532,6 +536,10 @@ Net::NATS2::Client - A Perl client for the NATS messaging system. Based on Net::
       reconnect_delay    => 1,
   );
 
+  # Use JetStream through the connected core client.
+  use Net::NATS2::JetStream;
+  my $js = Net::NATS2::JetStream->new(client => $client, timeout => 1);
+
 
   #
   # TLS
@@ -545,6 +553,12 @@ Net::NATS2::Client - A Perl client for the NATS messaging system. Based on Net::
 
   my $client = Net::NATS2::Client->new(uri => 'nats://localhost:4222', socket_args => $socket_args);
   $client->connect() or die $!;
+
+  # Change the default 1024-byte socket read chunk size.
+  my $client = Net::NATS2::Client->new(
+      uri => 'nats://localhost:4222',
+      socket_args => { BufferSize => 4096 },
+  );
 
 =head1 HEADERS
 
@@ -576,6 +590,22 @@ re-establishes each existing subscription with its original subscription ID.
 
 The client does not retry a failed publish automatically: a failed write may
 have reached the server, and retrying could duplicate delivery.
+
+=head1 JETSTREAM
+
+L<Net::NATS2::JetStream> uses a connected core client to provide account
+information, stream management, synchronous publish acknowledgements, and pull
+consumer support. See that module's documentation for its API.
+
+=head1 READ BUFFER SIZE
+
+The client reads socket data in 1024-byte chunks by default. Pass C<BufferSize>
+in C<socket_args> to use a different chunk size:
+
+  my $client = Net::NATS2::Client->new(
+      uri => 'nats://localhost:4222',
+      socket_args => { BufferSize => 4096 },
+  );
 
 =head1 UPSTREAM
 

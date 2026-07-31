@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.3 - 2026-07-31
+
+### Fixes
+
+- Sync README.md vs Pod
+
 ## 0.3.2 - 2026-07-21
 
 ### Fixes
