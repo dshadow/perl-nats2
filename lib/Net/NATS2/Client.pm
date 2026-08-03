@@ -21,71 +21,18 @@ use Net::NATS2::Message;
 use Net::NATS2::ServerInfo;
 use Net::NATS2::ConnectInfo;
 use Net::NATS2::Subscription;
+use Net::NATS2::Base qw(-no_new);
 
-sub _new {
-    my $class = shift;
-    return bless {@_}, $class;
-}
-
-sub connection {
-    my $self = shift;
-    $self->{connection} = shift if @_;
-    return $self->{connection};
-}
-
-sub server_info {
-    my $self = shift;
-    $self->{server_info} = shift if @_;
-    return $self->{server_info};
-}
-
-sub socket_args {
-    my $self = shift;
-    $self->{socket_args} = shift if @_;
-    return $self->{socket_args};
-}
-
-sub auto_reconnect {
-    my $self = shift;
-    $self->{auto_reconnect} = shift if @_;
-    return $self->{auto_reconnect};
-}
-
-sub reconnect_attempts {
-    my $self = shift;
-    $self->{reconnect_attempts} = shift if @_;
-    return $self->{reconnect_attempts};
-}
-
-sub reconnect_delay {
-    my $self = shift;
-    $self->{reconnect_delay} = shift if @_;
-    return $self->{reconnect_delay};
-}
-
-sub subscriptions {
-    my $self = shift;
-    $self->{subscriptions} = shift if @_;
-    return $self->{subscriptions};
-}
-
-sub uri {
-    my $self = shift;
-    $self->{uri} = shift if @_;
-    return $self->{uri};
-}
-
-sub current_sid   : lvalue { $_[0]->{current_sid} }
-sub message_count : lvalue { $_[0]->{message_count} }
+has $_ for qw(connection server_info socket_args auto_reconnect reconnect_attempts reconnect_delay subscriptions uri current_sid message_count);
 
 sub new {
     my $class = shift;
 
-    my $self = $class->_new(@_);
+    my $self = bless {@_}, $class;
     $self->socket_args({}) unless defined $self->socket_args;
     $self->subscriptions({});
-    $self->current_sid   = 0;
-    $self->message_count = 0;
+    $self->current_sid(0);
+    $self->message_count(0);
     $self->reconnect_attempts(3) unless defined $self->reconnect_attempts;
     $self->reconnect_delay(1)    unless defined $self->reconnect_delay;
 
@@ -169,7 +116,7 @@ sub unsubscribe {
     my $self = shift;
     my ($subscription, $max_msgs) = @_;
 
-    $subscription->max_msgs = $max_msgs;
+    $subscription->max_msgs($max_msgs);
 
     my $sid = $subscription->sid;
     $sid .= " $max_msgs" if defined $max_msgs;
@@ -323,8 +270,8 @@ sub parse_msg {
         subscription => $subscription,
     );
 
-    $subscription->message_count++;
-    $self->message_count++;
+    $subscription->message_count($subscription->message_count + 1);
+    $self->message_count($self->message_count + 1);
 
     if ($subscription->defined_max && $subscription->message_count >= $subscription->max_msgs) {
         $self->_remove_subscription($subscription);
@@ -362,8 +309,8 @@ sub parse_hmsg {
         subscription  => $subscription,
     );
 
-    $subscription->message_count++;
-    $self->message_count++;
+    $subscription->message_count($subscription->message_count + 1);
+    $self->message_count($self->message_count + 1);
 
     if ($subscription->defined_max && $subscription->message_count >= $subscription->max_msgs) {
         $self->_remove_subscription($subscription);
@@ -435,11 +382,13 @@ sub _chomp {
 }
 
 sub handle_ping {
-    $_[0]->connection->send("PONG");
+    $_[0]->connection->send('PONG');
 }
 
 sub next_sid {
-    ++$_[0]->current_sid;
+    my $self = shift;
+    $self->current_sid($self->current_sid + 1);
+    return $self->current_sid;
 }
 
 sub close {
@@ -447,7 +396,7 @@ sub close {
 }
 
 sub new_inbox {
-    sprintf("_INBOX.%08X%08X%06X", rand(2**32), rand(2**32), rand(2**24));
+    sprintf('_INBOX.%08X%08X%06X', rand(2**32), rand(2**32), rand(2**24));
 }
 
 1;
