@@ -1,11 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.3.4 - 2026-08-03
 
 ### Added
 
 - Added `Net::NATS2::Base`, which exports `has` for generating fluent
   getter/setter accessors with scalar or lazy defaults.
+- Added NKey authentication with a public key and nonce-signing callback.
+- Added `TODO.md` to track planned NATS Server 2.xx and broader client support.
 
 ### Changed
 

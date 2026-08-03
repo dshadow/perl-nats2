@@ -46,6 +46,19 @@ my $connect_json = to_json($connect_info, {convert_blessed => 1});
 like($connect_json, qr/"tls_required":true/, 'connect info serializes TLS support with the current protocol field');
 unlike($connect_json, qr/"ssl_required"/, 'connect info omits the legacy SSL protocol field');
 
+my @nonces;
+my $nkey_client = Net::NATS2::Client->new(
+    nkey        => 'UDXU4RCSJNZOIQHZNWXHXORDPRTGNJAHAHFRGZNEEJCPQTT2M7NLCNF4',
+    nkey_sig_cb => sub { push @nonces, $_[0]; return "\xff\0" },
+);
+my $nkey_info = $nkey_client->_connect_info(
+    Net::NATS2::ServerInfo->new(nonce => 'server-nonce'),
+    Net::NATS2::URI->new('nats://localhost:4222'),
+);
+is_deeply(\@nonces, ['server-nonce'], 'NKey callback receives the server nonce');
+is($nkey_info->nkey, $nkey_client->nkey, 'CONNECT includes the NKey public key');
+is($nkey_info->sig, '_wA', 'CONNECT encodes the NKey signature as base64url');
+
 my $message = Net::NATS2::Message->new(data => 'hello');
 $message->data('goodbye');
 is($message->data, 'goodbye', 'message accessor updates value');

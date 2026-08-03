@@ -10,7 +10,7 @@ has verbose      => 0;
 has pedantic     => 0;
 has tls_required => 0;
 has headers      => 0;
-has $_ for qw(auth_token user pass name lang version);
+has $_ for qw(auth_token user pass name lang version nkey sig);
 
 sub ssl_required {
     goto &tls_required;
